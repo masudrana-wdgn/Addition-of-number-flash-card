@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>১-সংখ্যার যোগ ফ্লাশ কার্ড - স্কোর ও সাউন্ডসহ</title>
+    <style>
+        :root {
+            --primary-color: #059669;
+            --primary-hover: #047857;
+            --bg-color: #f0fdf4;
+            --card-bg: #ffffff;
+            --text-color: #1f2937;
+            --dot-color-1: #ef4444;
+            --dot-color-2: #3b82f6;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 15px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .header-box {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            margin-bottom: 15px;
+            background: #ffffff;
+            padding: 10px 15px;
+            border-radius: 12px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .score-board {
+            color: var(--primary-color);
+        }
+
+        h1 {
+            font-size: clamp(1.3rem, 4vw, 1.6rem);
+            margin-bottom: 15px;
+            color: var(--primary-color);
+            text-align: center;
+            font-weight: 700;
+        }
+
+        .flashcard-container {
+            perspective: 1000px;
+            width: 100%;
+            height: clamp(320px, 55vh, 420px);
+            margin-bottom: 20px;
+            cursor: pointer;
+        }
+
+        .flashcard {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+            transform-style: preserve-3d;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+            border-radius: 20px;
+        }
+
+        .flashcard.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--card-bg);
+            border: 3px solid #d1fae5;
+            padding: 20px;
+            user-select: none;
+        }
+
+        .card-back {
+            transform: rotateY(180deg);
+            background: linear-gradient(135deg, #ffffff 0%, #ecfdf5 100%);
+        }
+
+        .addition-box {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            width: 100%;
+            margin-bottom: 12px;
+        }
+
+        .group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: #f9fafb;
+            padding: 8px;
+            border-radius: 12px;
+            border: 1px dashed #cbd5e1;
+        }
+
+        .dots-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            max-width: 110px;
+            justify-content: center;
+            align-content: center;
+            min-height: 45px;
+        }
+
+        .dot {
+            width: clamp(16px, 3.5vw, 22px);
+            height: clamp(16px, 3.5vw, 22px);
+            border-radius: 50%;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+        }
+
+        .dot-1 { background-color: var(--dot-color-1); }
+        .dot-2 { background-color: var(--dot-color-2); }
+
+        .operator {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .equation-preview {
+            font-size: clamp(1.8rem, 5vw, 2.5rem);
+            font-weight: 700;
+            color: #374151;
+            margin-bottom: 5px;
+        }
+
+        .answer-display {
+            font-size: clamp(4.5rem, 15vw, 7rem);
+            font-weight: 800;
+            color: var(--primary-color);
+            line-height: 1;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .hint-text {
+            margin-top: 10px;
+            font-size: 0.9rem;
+            color: #6b7280;
+            background: #f3f4f6;
+            padding: 5px 12px;
+            border-radius: 20px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            flex: 1;
+            min-width: 90px;
+            padding: 10px 15px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .btn-nav {
+            background-color: #ffffff;
+            color: var(--text-color);
+            border: 2px solid #d1d5db;
+        }
+
+        .btn-nav:hover {
+            background-color: #f3f4f6;
+            border-color: #9ca3af;
+        }
+
+        .btn-random {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-random:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn:active {
+            transform: scale(0.96);
+        }
+
+        .counter {
+            margin-top: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #4b5563;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>১-সংখ্যার যোগ ফ্লাশ কার্ড</h1>
+
+        <div class="header-box">
+            <div>কার্ড চর্চা: <span id="viewedCount" class="score-board">০</span> বার</div>
+            <div><button id="soundToggleBtn" style="background:none; border:none; cursor:pointer; font-size: 1rem;">🔊 সাউন্ড: চালু</button></div>
+        </div>
+
+        <div class="flashcard-container" id="cardContainer">
+            <div class="flashcard" id="flashcard">
+                <div class="card-face card-front">
+                    <div class="equation-preview" id="frontEquation">১ + ১ = ?</div>
+                    <div class="addition-box" id="additionBox"></div>
+                    <div class="hint-text">💡 উত্তর দেখতে কার্ড উল্টান</div>
+                </div>
+                <div class="card-face card-back">
+                    <div class="answer-display" id="answerDisplay">২</div>
+                    <div class="equation-preview" id="backEquation" style="margin-top: 10px; color: var(--primary-color);">১ + ১ = ২</div>
+                    <div class="hint-text">💡 আবার দেখতে ক্লিক করুন</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn btn-nav" id="prevBtn">⬅️ পূর্ববর্তী</button>
+            <button class="btn btn-random" id="randomBtn">🔀 এলোমেলো</button>
+            <button class="btn btn-nav" id="nextBtn">পরবর্তী ➡️</button>
+        </div>
+
+        <div class="counter" id="counterText">কার্ড ১ / ৮১</div>
+    </div>
+
+    <script>
+        const banglaDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯', '১০', '১১', '১২', '১৩', '১৪', '১৫', '১৬', '১৭', '১৮'];
+        
+        function toBanglaNum(num) {
+            return num.toString().split('').map(digit => banglaDigits[digit] || digit).join('');
+        }
+
+        // Web Audio API for sound effects (no external files needed)
+        let soundEnabled = true;
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+
+            if (type === 'flip') {
+                osc.frequency.setValueAtTime(300, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(600, audioCtx.currentTime + 0.15);
+                gainNode.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.15);
+            } else if (type === 'click') {
+                osc.frequency.setValueAtTime(450, audioCtx.currentTime);
+                gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.08);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.08);
+            } else if (type === 'success') {
+                // Happy chime
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(440, audioCtx.currentTime);
+                osc.frequency.setValueAtTime(554.37, audioCtx.currentTime + 0.1);
+                osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.2);
+                gainNode.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.35);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.35);
+            }
+        }
+
+        const cards = [];
+        for (let a = 1; a <= 9; a++) {
+            for (let b = 1; b <= 9; b++) {
+                cards.push({ a: a, b: b, sum: a + b });
+            }
+        }
+
+        let currentIndex = 0;
+        let viewScore = 0;
+        const totalCards = cards.length;
+
+        const flashcard = document.getElementById('flashcard');
+        const cardContainer = document.getElementById('cardContainer');
+        const frontEquation = document.getElementById('frontEquation');
+        const backEquation = document.getElementById('backEquation');
+        const answerDisplay = document.getElementById('answerDisplay');
+        const additionBox = document.getElementById('additionBox');
+        const counterText = document.getElementById('counterText');
+        const viewedCountElem = document.getElementById('viewedCount');
+        const soundToggleBtn = document.getElementById('soundToggleBtn');
+
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const randomBtn = document.getElementById('randomBtn');
+
+        function updateCard() {
+            flashcard.classList.remove('flipped');
+            const currentCard = cards[currentIndex];
+
+            const aText = toBanglaNum(currentCard.a);
+            const bText = toBanglaNum(currentCard.b);
+            const sumText = toBanglaNum(currentCard.sum);
+
+            frontEquation.textContent = `${aText} + ${bText} = ?`;
+            backEquation.textContent = `${aText} + ${bText} = ${sumText}`;
+            answerDisplay.textContent = sumText;
+
+            additionBox.innerHTML = '';
+
+            const groupA = document.createElement('div');
+            groupA.className = 'group';
+            const gridA = document.createElement('div');
+            gridA.className = 'dots-grid';
+            for (let i = 0; i < currentCard.a; i++) {
+                const dot = document.createElement('div');
+                dot.className = 'dot dot-1';
+                gridA.appendChild(dot);
+            }
+            groupA.appendChild(gridA);
+
+            const plus = document.createElement('div');
+            plus.className = 'operator';
+            plus.textContent = '+';
+
+            const groupB = document.createElement('div');
+            groupB.className = 'group';
+            const gridB = document.createElement('div');
+            gridB.className = 'dots-grid';
+            for (let i = 0; i < currentCard.b; i++) {
+                const dot = document.createElement('div');
+                dot.className = 'dot dot-2';
+                gridB.appendChild(dot);
+            }
+            groupB.appendChild(gridB);
+
+            additionBox.appendChild(groupA);
+            additionBox.appendChild(plus);
+            additionBox.appendChild(groupB);
+
+            counterText.textContent = `কার্ড ${toBanglaNum(currentIndex + 1)} / ${toBanglaNum(totalCards)}`;
+        }
+
+        cardContainer.addEventListener('click', () => {
+            const isFlipped = flashcard.classList.toggle('flipped');
+            if (isFlipped) {
+                viewScore++;
+                viewedCountElem.textContent = toBanglaNum(viewScore);
+                playSound('success');
+            } else {
+                playSound('flip');
+            }
+        });
+
+        prevBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            playSound('click');
+            currentIndex = currentIndex > 0 ? currentIndex - 1 : totalCards - 1;
+            updateCard();
+        });
+
+        nextBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            playSound('click');
+            currentIndex = currentIndex < totalCards - 1 ? currentIndex + 1 : 0;
+            updateCard();
+        });
+
+        randomBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            playSound('click');
+            let newIndex;
+            do {
+                newIndex = Math.floor(Math.random() * totalCards);
+            } while (newIndex === currentIndex && totalCards > 1);
+            currentIndex = newIndex;
+            updateCard();
+        });
+
+        soundToggleBtn.addEventListener('click', () => {
+            soundEnabled = !soundEnabled;
+            soundToggleBtn.textContent = soundEnabled ? "🔊 সাউন্ড: চালু" : "🔇 সাউন্ড: বন্ধ";
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') {
+                prevBtn.click();
+            } else if (e.key === 'ArrowRight') {
+                nextBtn.click();
+            } else if (e.key === ' ' || e.key === 'Enter') {
+                cardContainer.click();
+            }
+        });
+
+        updateCard();
+    </script>
+</body>
+</html>
